@@ -106,6 +106,16 @@ docs/            report, diagrams, screenshots, demo guide, viva Q&A, checklist
 | `PROJECT_PROGRESS.md` | What was built in each phase |
 | `docs/PHASE1_ARCHITECTURE.md` | Original design (the as-built design is in the report) |
 
+## Deploying (for example on Render)
+
+Needs a host that allows WebSockets, a PostgreSQL database and the Daphne server.
+
+- Build command: `./build.sh` (installs packages, collects static files, migrates)
+- Start command: `daphne -b 0.0.0.0 -p $PORT config.asgi:application`
+- Environment: `DJANGO_DEBUG=false`, `DJANGO_SECRET_KEY` (50+ random characters), `DJANGO_ALLOWED_HOSTS=your-app.onrender.com`, `DJANGO_CSRF_TRUSTED_ORIGINS=https://your-app.onrender.com`, `DJANGO_BEHIND_PROXY=true`, and `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` from the host's database page.
+- Once: `python manage.py createsuperuser` (or `seed_demo` for demo data).
+- Static files are served by WhiteNoise. Checked locally with debug off (pages and CSS load); not yet deployed to a real host. One server process works with the default in-memory live-update layer.
+
 ## Known limitations
 
 - Live updates use an in-memory channel layer by default; running several server processes needs Redis, which has not been tested.
