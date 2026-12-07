@@ -1,0 +1,111 @@
+{% extends "app_base.html" %}
+{% block title %}{{ event.title }} – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div hidden data-live-topic="event:{{ event.pk }}"></div>
+<div class="alert alert-info live-banner" id="live-banner" role="status" hidden>This event changed. <a href="">Refresh</a> to see the latest.</div>
+<div class="page-head page-head-row">
+  <div>
+    <h1>{{ event.title }}</h1>
+    <p>{% include "partials/status_badge.html" with value=event.status label=event.get_status_display %}
+      <span class="muted">Organized by {{ event.organizer }}{% if event.organizer_id == user.id %} (you){% endif %}</span></p>
+  </div>
+  {% if can_manage and event.is_editable %}
+  <div class="row-actions">
+    <a class="btn btn-ghost" href="{% url 'events:edit' event.pk %}">Edit details</a>
+    {% if event.status == "PUBLISHED" or event.status == "COMPLETED" %}<a class="btn btn-ghost" href="{% url 'announcements:create' event.pk %}"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>Announce</a>{% endif %}
+    <a class="btn btn-ghost" href="{% url 'registrations:event_registrations' event.pk %}"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Registrations</a>
+    {% if event.status == "DRAFT" %}
+      <form method="post" action="{% url 'events:status' event.pk %}">{% csrf_token %}<input type="hidden" name="action" value="publish"><button class="btn btn-primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Publish</button></form>
+    {% else %}
+      <form method="post" action="{% url 'events:status' event.pk %}">{% csrf_token %}<input type="hidden" name="action" value="complete"><button class="btn btn-primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Mark completed</button></form>
+      <form method="post" action="{% url 'events:status' event.pk %}">{% csrf_token %}<input type="hidden" name="action" value="unpublish"><button class="btn btn-ghost" type="submit">Unpublish</button></form>
+    {% endif %}
+    <form method="post" action="{% url 'events:status' event.pk %}" onsubmit="return confirm('Cancel this event? Its shifts will be cancelled too. This cannot be undone.')">{% csrf_token %}<input type="hidden" name="action" value="cancel"><button class="btn btn-ghost btn-danger-text" type="submit">Cancel event</button></form>
+  </div>
+  {% endif %}
+</div>
+
+{% if not can_manage %}
+<div class="alert alert-info" role="note">You're viewing this event. Only its organizer or an administrator can change it.</div>
+{% elif not event.is_editable %}
+<div class="alert alert-info" role="note">This event is {{ event.get_status_display|lower }}, so it can no longer be edited.
+  <a href="{% url 'registrations:event_registrations' event.pk %}">See its registrations</a></div>
+{% endif %}
+
+{% if over_capacity %}
+<div class="alert alert-warn" role="alert">
+  {{ over_capacity|length }} shift{{ over_capacity|length|pluralize }} {{ over_capacity|length|pluralize:"has,have" }} more volunteers than seats. Nobody was removed, and new sign-ups are blocked.
+  {% if can_manage %}{% for sh in over_capacity %}<a href="{% url 'shifts:shift_resolve' sh.pk %}">Resolve “{{ sh.title }}”</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+</div>
+{% endif %}
+
+<div class="card detail-card">
+  <dl class="detail-list">
+    <div><dt><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>When</dt><dd>{{ event.start_datetime|date:"l, j F Y" }}<br><span class="muted">{{ event.start_datetime|date:"H:i" }} to {{ event.end_datetime|date:"H:i, j M" }}</span></dd></div>
+    <div><dt><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Where</dt><dd>{{ event.location.venue }}<br><span class="muted">{{ event.location.city }}{% if event.location.state %}, {{ event.location.state }}{% endif %}</span></dd></div>
+    <div><dt><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Withdrawal deadline</dt><dd>{{ event.withdrawal_cutoff_hours }} hour{{ event.withdrawal_cutoff_hours|pluralize }} before a shift</dd></div>
+  </dl>
+  {% if event.description %}<div class="detail-desc"><p>{{ event.description|linebreaksbr }}</p></div>{% endif %}
+</div>
+
+<div class="page-head-row section-title">
+  <h2>Zones</h2>
+  {% if can_manage and event.is_editable %}<a class="btn btn-ghost btn-sm" href="{% url 'shifts:zone_create' event.pk %}"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Add a zone</a>{% endif %}
+</div>
+{% if zones %}
+<div class="role-list zone-list">
+  {% for zone in zones %}
+  <article class="card">
+    <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-pin"/></svg></span>
+    <h3 style="margin-top:1rem">{{ zone.name }}</h3>
+    <p class="muted">{% if zone.assigned_zone_lead %}Led by {{ zone.assigned_zone_lead }}{% else %}No zone lead yet{% endif %}</p>
+    {% if can_manage and event.is_editable %}<a class="small" href="{% url 'shifts:zone_edit' zone.pk %}">Edit zone</a>{% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty"><h3>No zones</h3><p class="muted">Zones split an event into areas, each with its own lead. They're optional.</p></div>
+{% endif %}
+
+<div class="page-head-row section-title">
+  <h2>Shifts</h2>
+  {% if can_manage and event.is_editable %}<a class="btn btn-primary btn-sm" href="{% url 'shifts:shift_create' event.pk %}"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Add a shift</a>{% endif %}
+</div>
+{% if shifts %}
+<div class="card table-card">
+  <table class="table table-stack">
+    <thead><tr><th>Shift</th><th>Zone</th><th>Time</th><th>Seats</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for shift in shifts %}
+      <tr data-shift-id="{{ shift.pk }}" data-status="{{ shift.status }}">
+        <td data-label="Shift"><strong>{{ shift.title }}</strong>{% if shift.description %}<div class="muted small">{{ shift.description }}</div>{% endif %}</td>
+        <td data-label="Zone">{{ shift.zone.name|default:"–" }}</td>
+        <td class="nowrap" data-label="Time">{{ shift.start_datetime|date:"j M, H:i" }} to {{ shift.end_datetime|date:"H:i" }}</td>
+        <td class="seat-cell" data-label="Seats">
+          <strong data-live="registered">{{ shift.registered }}</strong> of <span data-live="capacity">{{ shift.capacity }}</span>
+          <div class="capacity" data-filled="{{ shift.registered }}" data-capacity="{{ shift.capacity }}"><span></span></div>
+        </td>
+        <td data-label="Status">{% include "partials/status_badge.html" with value=shift.status label=shift.get_status_display %}</td>
+        <td class="right" data-label="">
+          {% if can_manage and event.is_editable %}
+          <div class="row-actions row-actions-end">
+            <a class="btn btn-ghost btn-sm" href="{% url 'shifts:shift_edit' shift.pk %}">Edit</a>
+            {% if shift.status == "OVER_CAPACITY" %}<a class="btn btn-primary btn-sm" href="{% url 'shifts:shift_resolve' shift.pk %}">Resolve</a>{% endif %}
+            {% if shift.status == "OPEN" or shift.status == "CLOSED" %}
+            <form method="post" action="{% url 'shifts:shift_status' shift.pk %}">{% csrf_token %}
+              <input type="hidden" name="action" value="{% if shift.status == 'OPEN' %}close{% else %}open{% endif %}">
+              <button class="btn btn-ghost btn-sm" type="submit">{% if shift.status == "OPEN" %}Close registration{% else %}Reopen{% endif %}</button>
+            </form>
+            {% endif %}
+          </div>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty"><span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-clock"/></svg></span><h3>No shifts yet</h3><p class="muted">Volunteers sign up for shifts. Add the first one to get started.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+asgiref==3.13.0
+autobahn==26.11.2
+channels==4.3.2
+channels-redis==4.3.0
+daphne==4.2.3
+Django==5.2.19
+msgpack==1.2.4
+psycopg==3.3.9
+psycopg-binary==3.3.9
+pytest==9.2.0
+pytest-asyncio==1.5.0
+pytest-django==4.14.0
+python-dotenv==1.2.4
+redis==8.2.0
+sqlparse==0.6.1
+Twisted==26.10.0

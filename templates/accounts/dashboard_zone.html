@@ -1,0 +1,28 @@
+{% extends "app_base.html" %}
+{% block title %}Zone dashboard – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head">
+  <h1>Hello, {{ user.first_name|default:user.username }}</h1>
+  <p class="muted">Your zone lead dashboard.</p>
+</div>
+{% if zone_count %}
+<div class="stat-row">
+  <div class="card stat"><strong>{{ zone_count }}</strong><span>Zone{{ zone_count|pluralize }}</span></div>
+  <div class="card stat"><strong>{{ upcoming_count }}</strong><span>Upcoming shift{{ upcoming_count|pluralize }}</span></div>
+  <div class="card stat"><strong>{{ volunteer_count }}</strong><span>Registrations</span></div>
+</div>
+<h2 class="section-title">Next shifts</h2>
+{% for s in next_shifts %}
+<a class="card reg-card" href="{% url 'attendance:shift_attendance' s.pk %}">
+  <h3>{{ s.title }}</h3>
+  <p class="muted small">{{ s.zone.name }}, {{ s.event.title }} · {{ s.start_datetime|date:"D j M, H:i" }} to {{ s.end_datetime|date:"H:i" }}</p>
+</a>
+{% empty %}<p class="muted">No upcoming shifts in your zones.</p>{% endfor %}
+{% else %}
+<div class="card empty">
+  <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-pin"/></svg></span>
+  <h3>No zones assigned</h3>
+  <p class="muted">When an organizer assigns you to a zone, its shifts and volunteers will appear here.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "app_base.html" %}
+{% block title %}Find events – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head">
+  <h1>Find events</h1>
+  <p class="muted">Upcoming events that are open for volunteers.</p>
+</div>
+
+<form method="get" class="card filter-bar" id="discovery-form">
+  <input type="hidden" name="apply" value="1">
+  <label class="filter-field">
+    <span><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Your city</span>
+    <select name="city" id="city-select" {% if show_all %}class="is-dimmed"{% endif %}>
+      <option value="">Choose a city</option>
+      {% for c in cities %}<option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="switch">
+    <input type="checkbox" name="all" value="1" id="all-toggle" {% if show_all %}checked{% endif %}>
+    <span class="switch-track"><span class="switch-thumb"></span></span>
+    <span class="switch-label">All Events</span>
+  </label>
+  <button class="btn btn-primary" type="submit">Show events</button>
+</form>
+<p class="filter-state" role="status">
+  {% if show_all %}Showing events from <strong>all cities</strong>. Turn off All Events to see one city.
+  {% elif selected_city %}Showing events in <strong>{{ selected_city }}</strong>. Turn on All Events to see other cities.
+  {% else %}No city chosen yet.{% endif %}
+  Your existing registrations are not affected.
+</p>
+
+{% if cards %}
+<div class="role-list event-grid">
+  {% for card in cards %}
+  <a class="card event-card" href="{% url 'events:public_detail' card.event.pk %}">
+    <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+    <h3>{{ card.event.title }}</h3>
+    <p class="event-meta"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>{{ card.event.location.venue }}, {{ card.event.location.city }}</p>
+    <p class="event-meta"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>{{ card.event.start_datetime|date:"D j M, H:i" }}</p>
+    <p class="event-seats">
+      {% if card.shifts %}<strong>{{ card.seats }}</strong> seat{{ card.seats|pluralize }} open across {{ card.shifts }} shift{{ card.shifts|pluralize }}
+      {% else %}No open shifts right now{% endif %}
+    </p>
+    <span class="card-link">See shifts <svg class="icon icon-slide" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+  </a>
+  {% endfor %}
+</div>
+{% elif needs_choice %}
+<div class="card empty">
+  <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-pin"/></svg></span>
+  <h3>Choose a city to start</h3>
+  <p class="muted">Pick your city above, or turn on All Events to browse every city.</p>
+</div>
+{% else %}
+<div class="card empty">
+  <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-search"/></svg></span>
+  <h3>{% if show_all %}No upcoming events{% else %}No upcoming events in {{ selected_city }}{% endif %}</h3>
+  <p class="muted">{% if show_all %}Events appear here once an organizer publishes them.{% else %}Turn on All Events to see events in other cities.{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}

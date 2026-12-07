@@ -1,0 +1,46 @@
+{% extends "app_base.html" %}
+{% block title %}Users – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head page-head-row">
+  <div>
+    <h1>Users</h1>
+    <p class="muted">Change roles, edit details, and activate or deactivate accounts.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'accounts:admin_user_create' %}"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Add a user</a>
+</div>
+
+<form class="filters" method="get">
+  <input class="input" type="search" name="q" value="{{ q }}" placeholder="Search by name, username or email" aria-label="Search users">
+  <select class="input" name="role" aria-label="Filter by role">
+    <option value="">All roles</option>
+    {% for value, label in roles %}<option value="{{ value }}" {% if value == role %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-ghost" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Search</button>
+</form>
+
+<div class="card table-card">
+  <table class="table table-stack">
+    <thead><tr><th>User</th><th>Role</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for u in page %}
+      <tr>
+        <td data-label="User">{{ u }}<div class="muted small">{{ u.username }} · {{ u.email }}</div></td>
+        <td data-label="Role"><span class="badge">{{ u.get_role_display }}</span></td>
+        <td data-label="Status">{% if u.is_active %}<span class="badge badge-ok">Active</span>{% else %}<span class="badge badge-danger">Deactivated</span>{% endif %}</td>
+        <td class="right" data-label=""><a class="btn btn-ghost btn-sm" href="{% url 'accounts:admin_user_edit' u.pk %}">Edit</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="muted">No users match your search.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page.paginator.num_pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% if page.has_previous %}<a class="btn btn-ghost btn-sm" href="?q={{ q|urlencode }}&role={{ role }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn-ghost btn-sm" href="?q={{ q|urlencode }}&role={{ role }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

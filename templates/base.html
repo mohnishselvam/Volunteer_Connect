@@ -1,0 +1,63 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}VolunteerConnect{% endblock %}</title>
+  <meta name="theme-color" content="#0ea5e9">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% include "partials/icons.html" %}
+  <a class="sr-only" href="#main">Skip to content</a>
+
+  {% block topbar %}
+  <header class="topbar">
+    <div class="container">
+      <a class="brand" href="{% url 'accounts:landing' %}">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></span>
+        VolunteerConnect
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+        <svg class="icon icon-lg" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+      <nav class="nav-links" id="nav-links" aria-label="Main">
+        {% block nav_links %}
+        <a class="nav-link" href="{% url 'accounts:landing' %}#roles"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Who it is for</a>
+        <a class="nav-link" href="{% url 'accounts:landing' %}#how"><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg>How it works</a>
+        {% endblock %}
+        {% if user.is_authenticated %}
+          <a class="nav-link" href="{% url 'accounts:dashboard' %}"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>Dashboard</a>
+          <form class="nav-form" method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+            <button class="btn btn-ghost btn-sm" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-login"/></svg>Log out</button>
+          </form>
+        {% else %}
+          <a class="nav-link" href="{% url 'accounts:login' %}"><svg class="icon" aria-hidden="true"><use href="#i-login"/></svg>Log in</a>
+          <a class="btn btn-primary btn-sm" href="{% url 'accounts:register' %}">Sign up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  {% endblock %}
+
+  <main id="main">{% block content %}{% endblock %}</main>
+
+  {% block footer %}
+  <footer class="footer">
+    <div class="container">
+      <span>VolunteerConnect – Live Shift Planner</span>
+      <span>Built by Cybernaut</span>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  {% for message in messages %}<span hidden data-toast="{{ message }}" data-level="{{ message.level_tag }}"></span>{% endfor %}
+  <script src="{% static 'js/ui.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

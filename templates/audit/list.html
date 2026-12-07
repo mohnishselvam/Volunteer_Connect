@@ -1,0 +1,57 @@
+{% extends "app_base.html" %}
+{% block title %}Audit history – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head">
+  <h1>Audit history</h1>
+  <p class="muted">Every important action, newest first. Records are read-only and never contain passwords or session tokens.</p>
+</div>
+<form class="filters" method="get">
+  <input class="input" type="search" name="q" value="{{ q }}" placeholder="Person, action or object id" aria-label="Search">
+  <input class="input" type="text" name="action" value="{{ action }}" placeholder="Action starts with, e.g. signup." aria-label="Action">
+  <select class="input" name="type" aria-label="Object type">
+    <option value="">All objects</option>
+    {% for t in types %}<option value="{{ t }}" {% if t == object_type %}selected{% endif %}>{{ t }}</option>{% endfor %}
+  </select>
+  <select class="input" name="outcome" aria-label="Outcome">
+    <option value="">Any outcome</option>
+    <option value="success" {% if outcome == "success" %}selected{% endif %}>Success</option>
+    <option value="failure" {% if outcome == "failure" %}selected{% endif %}>Failure</option>
+  </select>
+  <input class="input" type="date" name="from" value="{{ date_from }}" aria-label="From date">
+  <input class="input" type="date" name="to" value="{{ date_to }}" aria-label="To date">
+  <button class="btn btn-ghost" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Filter</button>
+</form>
+
+<div class="card table-card">
+<table class="table table-stack">
+  <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Object</th><th>Outcome</th><th>Details</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td class="nowrap small" data-label="When">{{ r.timestamp|date:"j M Y, H:i:s" }}</td>
+    <td data-label="Who">{{ r.actor_label|default:"system" }}</td>
+    <td data-label="Action"><code>{{ r.action }}</code></td>
+    <td class="small" data-label="Object">{{ r.object_type }} #{{ r.object_id }}</td>
+    <td data-label="Outcome"><span class="badge {% if r.outcome == 'success' %}badge-ok{% else %}badge-danger{% endif %}">{{ r.outcome }}</span></td>
+    <td class="small" data-label="Details">
+      {% if r.old_values or r.new_values %}
+      <details><summary>Show</summary>
+        {% if r.old_values %}<div><strong>Before</strong> <code>{{ r.old_values }}</code></div>{% endif %}
+        {% if r.new_values %}<div><strong>After</strong> <code>{{ r.new_values }}</code></div>{% endif %}
+      </details>{% else %}–{% endif %}
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="6" class="muted">No records match these filters.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if rows.has_other_pages %}
+<p class="small">
+  {% if rows.has_previous %}<a href="?{{ query }}&page={{ rows.previous_page_number }}">Newer</a>{% endif %}
+  Page {{ rows.number }} of {{ rows.paginator.num_pages }}
+  {% if rows.has_next %}<a href="?{{ query }}&page={{ rows.next_page_number }}">Older</a>{% endif %}
+</p>
+{% endif %}
+{% endblock %}

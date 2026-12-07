@@ -1,0 +1,45 @@
+{% extends "app_base.html" %}
+{% block title %}Organizer dashboard – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head page-head-row">
+  <div>
+    <h1>Hello, {{ user.first_name|default:user.username }}</h1>
+    <p class="muted">Your events at a glance.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'events:create' %}"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Create an event</a>
+</div>
+
+<div class="stat-grid stat-grid-4">
+  <div class="card"><span class="stat-value" data-count="{{ my_events }}">{{ my_events }}</span><p class="muted">Your events</p></div>
+  <div class="card"><span class="stat-value" data-count="{{ drafts }}">{{ drafts }}</span><p class="muted">Drafts to publish</p></div>
+  <div class="card"><span class="stat-value" data-count="{{ upcoming }}">{{ upcoming }}</span><p class="muted">Upcoming published</p></div>
+  <div class="card"><span class="stat-value" data-count="{{ open_shifts }}">{{ open_shifts }}</span><p class="muted">Open shifts</p></div>
+  <div class="card"><span class="stat-value" data-count="{{ seats }}">{{ seats }}</span><p class="muted">Seats on open shifts</p></div>
+</div>
+
+<h2 class="section-title">Your next events</h2>
+{% if next_events %}
+<div class="card table-card">
+  <table class="table table-stack">
+    <thead><tr><th>Event</th><th>When</th><th>Where</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for e in next_events %}
+      <tr>
+        <td data-label="Event"><a href="{% url 'events:detail' e.pk %}"><strong>{{ e.title }}</strong></a></td>
+        <td data-label="When">{{ e.start_datetime|date:"j M Y, H:i" }}</td>
+        <td data-label="Where">{{ e.location.city }}<div class="muted small">{{ e.location.venue }}</div></td>
+        <td data-label="Status">{% include "partials/status_badge.html" with value=e.status label=e.get_status_display %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty">
+  <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+  <h3>No upcoming events</h3>
+  <p class="muted">Create an event, add shifts, then publish it so volunteers can sign up.</p>
+</div>
+{% endif %}
+<p class="muted" style="margin-top:1rem">There are {{ all_events }} event{{ all_events|pluralize }} in total. <a href="{% url 'events:manage_list' %}">See all events</a></p>
+{% endblock %}

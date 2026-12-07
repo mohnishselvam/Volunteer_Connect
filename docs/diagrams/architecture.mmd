@@ -1,0 +1,23 @@
+flowchart TB
+    subgraph Browser
+        B1[Pages: Django templates + CSS + ui.js]
+        B2[WebSocket client in ui.js]
+    end
+    subgraph Daphne["Daphne (ASGI server)"]
+        subgraph HTTP["HTTP: Django"]
+            V[Views: role_required + object permissions]
+            S[Services: transactions + row locks + audit]
+            M[Models + DB constraints]
+        end
+        subgraph WS["WebSocket: Channels"]
+            C[LiveConsumer: authenticate, authorize, snapshot]
+        end
+    end
+    DB[(PostgreSQL)]
+    CL[[Channel layer: in-memory or Redis]]
+    B1 -->|HTTPS requests| V --> S --> M --> DB
+    S -->|transaction.on_commit| CL
+    M -.->|signals| CL
+    CL --> C
+    B2 <-->|/ws/live/| C
+    C -->|snapshot on subscribe| DB

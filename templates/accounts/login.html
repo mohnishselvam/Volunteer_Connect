@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Log in – VolunteerConnect{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="auth-card card">
+    <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-login"/></svg></span>
+    <h1>Log in</h1>
+    <p class="muted">Pick up where you left off.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% include "partials/field.html" with field=form.username %}
+      {% include "partials/field.html" with field=form.password %}
+      <button class="btn btn-primary btn-block" type="submit">Log in <svg class="icon icon-slide" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    </form>
+    <p class="auth-alt muted">New here? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

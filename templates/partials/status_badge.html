@@ -1,0 +1,1 @@
+<span class="badge {% if value == 'PUBLISHED' or value == 'OPEN' or value == 'CONFIRMED' %}badge-ok{% elif value == 'CLOSED' or value == 'WITHDRAWN' %}badge-warn{% elif value == 'CANCELLED' or value == 'OVER_CAPACITY' %}badge-danger{% endif %}">{{ label }}</span>

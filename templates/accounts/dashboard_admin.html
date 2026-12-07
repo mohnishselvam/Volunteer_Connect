@@ -1,0 +1,47 @@
+{% extends "app_base.html" %}
+{% block title %}Admin dashboard – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head page-head-row">
+  <div>
+    <h1>Administration</h1>
+    <p class="muted">Accounts and roles across the system.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'accounts:admin_user_create' %}"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Add a user</a>
+</div>
+
+<div class="stat-grid">
+  <div class="card"><span class="stat-value" data-count="{{ total_users }}">{{ total_users }}</span><p class="muted">Total users</p></div>
+  <div class="card"><span class="stat-value" data-count="{{ active_users }}">{{ active_users }}</span><p class="muted">Active accounts</p></div>
+  <div class="card"><span class="stat-value" data-count="{{ inactive_users }}">{{ inactive_users }}</span><p class="muted">Deactivated accounts</p></div>
+</div>
+
+<h2 class="section-title">Events</h2>
+<div class="stat-grid">
+  <div class="card"><span class="stat-value" data-count="{{ total_events }}">{{ total_events }}</span><p class="muted">Total events</p></div>
+  <div class="card"><span class="stat-value" data-count="{{ published_events }}">{{ published_events }}</span><p class="muted">Published events</p></div>
+  <div class="card"><span class="stat-value" data-count="{{ open_shifts }}">{{ open_shifts }}</span><p class="muted">Open shifts</p></div>
+</div>
+
+<h2 class="section-title">Users by role</h2>
+<div class="stat-grid stat-grid-4">
+  {% for label, count in role_counts %}
+  <div class="card"><span class="stat-value" data-count="{{ count }}">{{ count }}</span><p class="muted">{{ label }}{{ count|pluralize }}</p></div>
+  {% endfor %}
+</div>
+
+<h2 class="section-title">Newest accounts</h2>
+<div class="card table-card">
+  <table class="table table-stack">
+    <thead><tr><th>User</th><th>Role</th><th>Joined</th></tr></thead>
+    <tbody>
+      {% for u in recent_users %}
+      <tr>
+        <td data-label="User"><a href="{% url 'accounts:admin_user_edit' u.pk %}">{{ u }}</a><div class="muted small">{{ u.email }}</div></td>
+        <td data-label="Role"><span class="badge">{{ u.get_role_display }}</span></td>
+        <td data-label="Joined">{{ u.date_joined|date:"j M Y, H:i" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}VolunteerConnect – Fill every shift{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div>
+      <h1>Volunteer shifts that fill up in real time</h1>
+      <p class="lead">See which shifts still have seats, sign up in one tap, and never get booked into two places at once.</p>
+      <div class="hero-actions">
+        {% if user.is_authenticated %}
+          <a class="btn btn-primary" href="{% url 'accounts:dashboard' %}">Go to your dashboard <svg class="icon icon-slide" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        {% else %}
+          <a class="btn btn-primary" href="{% url 'accounts:register' %}">Create an account <svg class="icon icon-slide" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          <a class="btn btn-ghost" href="{% url 'accounts:login' %}"><svg class="icon" aria-hidden="true"><use href="#i-login"/></svg>Log in</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="board" aria-label="Example shift board">
+      <div class="board-head">
+        <h2 style="font-size:1.2rem;margin:0">Today's shifts</h2>
+        <span class="live-dot">Live</span>
+      </div>
+      {% for row in sample_shifts %}
+      <div class="shift-row">
+        <div class="shift-meta">
+          <h3>{{ row.title }}</h3>
+          <span>{{ row.filled }} of {{ row.capacity }} seats</span>
+        </div>
+        <div class="shift-meta" style="margin-bottom:.7rem">
+          <span><svg class="icon" style="vertical-align:-3px" aria-hidden="true"><use href="#i-pin"/></svg> {{ row.place }}</span>
+          <span><svg class="icon" style="vertical-align:-3px" aria-hidden="true"><use href="#i-clock"/></svg> {{ row.time }}</span>
+        </div>
+        <div class="seats" role="img" aria-label="{{ row.filled }} of {{ row.capacity }} seats taken">
+          {% for seat in row.seats %}<span class="seat {{ seat.state }}" style="--i:{{ seat.order }}"></span>{% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+      <p class="board-note">Example data for illustration.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="roles">
+  <div class="container">
+    <h2>One place for everyone on the team</h2>
+    <p class="muted">Each person sees only what they need to do their part.</p>
+    <div class="role-list">
+      <article class="card">
+        <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-heart"/></svg></span>
+        <h3 style="margin-top:1rem">Volunteers</h3>
+        <p class="muted">Find events in your city or anywhere else, pick shifts, and keep a clear schedule.</p>
+      </article>
+      <article class="card">
+        <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+        <h3 style="margin-top:1rem">Organizers</h3>
+        <p class="muted">Create events, set shifts and seats, and post updates to registered volunteers.</p>
+      </article>
+      <article class="card">
+        <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-pin"/></svg></span>
+        <h3 style="margin-top:1rem">Zone leads</h3>
+        <p class="muted">See who is coming to your zone and mark who showed up.</p>
+      </article>
+      <article class="card">
+        <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-shield"/></svg></span>
+        <h3 style="margin-top:1rem">Administrators</h3>
+        <p class="muted">Manage accounts and roles, and review a full history of changes.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white" id="how">
+  <div class="container">
+    <h2>From browsing to showing up</h2>
+    <ol class="steps">
+      <li><div><strong>Choose a city</strong><span class="muted">Start with events near you, or switch on All Events to see every city.</span></div></li>
+      <li><div><strong>Pick a shift</strong><span class="muted">Seats are counted live, and shifts that overlap are blocked for you.</span></div></li>
+      <li><div><strong>Show up</strong><span class="muted">Your schedule keeps the details, and your zone lead marks attendance.</span></div></li>
+    </ol>
+  </div>
+</section>
+{% endblock %}

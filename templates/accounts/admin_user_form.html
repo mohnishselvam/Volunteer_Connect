@@ -1,0 +1,30 @@
+{% extends "app_base.html" %}
+{% block title %}{{ title }} – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head">
+  <h1>{{ title }}</h1>
+  {% if editing %}<p class="muted">Role changes are recorded in the audit history.</p>{% endif %}
+</div>
+<div class="card form-card">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+    <div class="form-grid">
+      {% include "partials/field.html" with field=form.first_name %}
+      {% include "partials/field.html" with field=form.last_name %}
+    </div>
+    {% include "partials/field.html" with field=form.username %}
+    {% include "partials/field.html" with field=form.email %}
+    {% include "partials/field.html" with field=form.role %}
+    {% if form.password1 %}
+      {% include "partials/field.html" with field=form.password1 %}
+      {% include "partials/field.html" with field=form.password2 %}
+    {% endif %}
+    {% include "partials/field.html" with field=form.is_active %}
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Save changes</button>
+      <a class="btn btn-ghost" href="{% url 'accounts:admin_users' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "app_base.html" %}
+{% block title %}{{ title }} – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head">
+  <h1>{{ title }}</h1>
+  <p class="muted">{% if event %}Changes are saved to the audit history.{% else %}New events start as drafts. Volunteers can't see them until you publish.{% endif %}</p>
+</div>
+<div class="card form-card">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+    {% include "partials/field.html" with field=form.title %}
+    {% include "partials/field.html" with field=form.description %}
+    {% include "partials/field.html" with field=form.location %}
+    <p class="small" style="margin-top:-.5rem"><a href="{% url 'locations:create' %}?next={{ request.path|urlencode }}">Add a new city or venue</a></p>
+    <div class="form-grid">
+      {% include "partials/field.html" with field=form.start_datetime %}
+      {% include "partials/field.html" with field=form.end_datetime %}
+    </div>
+    {% include "partials/field.html" with field=form.withdrawal_cutoff_hours %}
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Save event</button>
+      <a class="btn btn-ghost" href="{% if event %}{% url 'events:detail' event.pk %}{% else %}{% url 'events:manage_list' %}{% endif %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

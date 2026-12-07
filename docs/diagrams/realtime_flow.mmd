@@ -1,0 +1,18 @@
+sequenceDiagram
+    actor Org as Organizer browser
+    actor Vol as Volunteer browser
+    participant WS as LiveConsumer
+    participant DB as PostgreSQL
+    participant CL as Channel layer
+    Org->>WS: connect /ws/live/ (session cookie)
+    WS-->>Org: accepted, or refused with code 4401
+    Org->>WS: subscribe event:ID
+    WS->>DB: is this user allowed? (fresh read)
+    WS-->>Org: snapshot (current seats, status from DB)
+    Vol->>DB: registers (transaction commits)
+    DB-->>CL: on_commit publish
+    CL-->>WS: seats update, registration message (staff only)
+    WS-->>Org: seats 4 to 5, toast, no page reload
+    Note over Org,WS: connection drops, client retries with back-off
+    Org->>WS: reconnect and subscribe again
+    WS-->>Org: fresh snapshot from DB (catches up)

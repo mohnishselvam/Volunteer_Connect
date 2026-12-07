@@ -1,0 +1,43 @@
+{% extends "app_base.html" %}
+{% block title %}Dashboard – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head page-head-row">
+  <div>
+    <h1>Hello, {{ user.first_name|default:user.username }}</h1>
+    <p class="muted">Your volunteer dashboard.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'events:browse' %}"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Find events</a>
+</div>
+
+<div class="stat-grid">
+  <div class="card"><span class="stat-value" data-count="{{ upcoming_count }}">{{ upcoming_count }}</span><p class="muted">Upcoming shifts</p></div>
+  <div class="card"><span class="stat-value" data-count="{{ past_count }}">{{ past_count }}</span><p class="muted">Past shifts</p></div>
+</div>
+
+<h2 class="section-title">Your next shifts</h2>
+{% if next_shifts %}
+<div class="card table-card">
+  <table class="table table-stack">
+    <thead><tr><th>Event</th><th>Shift</th><th>When</th></tr></thead>
+    <tbody>
+      {% for signup in next_shifts %}
+      <tr>
+        <td data-label="Event"><a href="{% url 'events:public_detail' signup.shift.event.pk %}"><strong>{{ signup.shift.event.title }}</strong></a>
+          <div class="muted small">{{ signup.shift.event.location.venue }}, {{ signup.shift.event.location.city }}</div></td>
+        <td data-label="Shift">{{ signup.shift.title }}</td>
+        <td class="nowrap" data-label="When">{{ signup.shift.start_datetime|date:"D j M, H:i" }} to {{ signup.shift.end_datetime|date:"H:i" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p style="margin-top:1rem"><a href="{% url 'registrations:schedule' %}">See your full schedule</a></p>
+{% else %}
+<div class="card empty">
+  <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+  <h3>No upcoming shifts</h3>
+  <p class="muted">Shifts you sign up for will appear here with their date, time and venue.</p>
+  <a class="btn btn-primary btn-sm" href="{% url 'events:browse' %}">Find events</a>
+</div>
+{% endif %}
+{% endblock %}

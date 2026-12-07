@@ -1,0 +1,21 @@
+{% extends "app_base.html" %}
+{% block title %}Announcements – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head">
+  <h1>Announcements</h1>
+  <p class="muted">Updates for the events and zones you're part of.</p>
+</div>
+{% for a in announcements %}
+<article class="card reg-card">
+  <h3>{{ a.title }}</h3>
+  <p class="muted small">{{ a.event.title }}{% if a.zone %} · {{ a.zone.name }}{% endif %} · {{ a.created_at|date:"j M Y, H:i" }}{% if a.author %} · {{ a.author.first_name|default:a.author.username }}{% endif %}</p>
+  <p>{{ a.message|linebreaksbr }}</p>
+</article>
+{% empty %}
+<div class="card empty">
+  <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-bell"/></svg></span>
+  <h3>No announcements yet</h3>
+  <p class="muted">Announcements from organizers appear here.</p>
+</div>
+{% endfor %}
+{% endblock %}

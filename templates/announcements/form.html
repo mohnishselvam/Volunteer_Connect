@@ -1,0 +1,22 @@
+{% extends "app_base.html" %}
+{% block title %}New announcement – {{ event.title }}{% endblock %}
+{% block app_content %}
+<div class="page-head">
+  <p class="small"><a href="{% url 'events:detail' event.pk %}">{{ event.title }}</a></p>
+  <h1>New announcement</h1>
+  <p class="muted">Volunteers registered for this event get a notification.</p>
+</div>
+<form method="post" class="card form-card">
+  {% csrf_token %}
+  <div class="field"><label for="a-title">Title</label>
+    <input class="input" id="a-title" name="title" maxlength="150" required value="{{ data.title }}"></div>
+  <div class="field"><label for="a-zone">Send to</label>
+    <select class="input" id="a-zone" name="zone">
+      <option value="">Everyone registered for the event</option>
+      {% for z in zones %}<option value="{{ z.pk }}" {% if data.zone == z.pk|stringformat:"s" %}selected{% endif %}>Only {{ z.name }}</option>{% endfor %}
+    </select></div>
+  <div class="field"><label for="a-msg">Message</label>
+    <textarea class="input" id="a-msg" name="message" rows="6" maxlength="2000" required>{{ data.message }}</textarea></div>
+  <button class="btn btn-primary" type="submit">Publish announcement</button>
+</form>
+{% endblock %}

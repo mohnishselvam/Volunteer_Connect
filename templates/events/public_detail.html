@@ -1,0 +1,75 @@
+{% extends "app_base.html" %}
+{% block title %}{{ event.title }} – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div hidden data-live-topic="watch:{{ event.pk }}" data-live-stale="shift-card"></div>
+<div class="alert alert-info live-banner" id="live-banner" role="status" hidden>Availability changed. <a href="">Refresh</a> to see the latest.</div>
+<div class="page-head">
+  <p class="small"><a href="{% url 'events:browse' %}">All events</a></p>
+  <h1>{{ event.title }}</h1>
+  <p>{% include "partials/status_badge.html" with value=event.status label=event.get_status_display %}</p>
+</div>
+
+{% if event.status == "CANCELLED" %}
+<div class="alert alert-danger" role="alert">This event was cancelled. Your registrations are kept in your schedule as history.</div>
+{% elif event.status == "COMPLETED" %}
+<div class="alert alert-info" role="note">This event has finished.</div>
+{% endif %}
+
+<div class="card detail-card">
+  <dl class="detail-list">
+    <div><dt><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>When</dt><dd>{{ event.start_datetime|date:"l, j F Y" }}<br><span class="muted">{{ event.start_datetime|date:"H:i" }} to {{ event.end_datetime|date:"H:i, j M" }}</span></dd></div>
+    <div><dt><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Where</dt><dd>{{ event.location.venue }}<br><span class="muted">{{ event.location.city }}{% if event.location.state %}, {{ event.location.state }}{% endif %}</span></dd></div>
+    <div><dt><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Withdrawing</dt><dd>Until {{ event.withdrawal_cutoff_hours }} hour{{ event.withdrawal_cutoff_hours|pluralize }} before a shift starts</dd></div>
+  </dl>
+  {% if event.description %}<div class="detail-desc"><p>{{ event.description|linebreaksbr }}</p></div>{% endif %}
+</div>
+
+<h2 class="section-title">Shifts</h2>
+{% if rows %}
+<div class="shift-grid">
+  {% for row in rows %}
+  {% with shift=row.shift %}
+  <article class="card shift-card" data-shift-id="{{ shift.pk }}" data-status="{{ shift.status }}">
+    <div class="shift-card-head">
+      <h3>{{ shift.title }}</h3>
+      {% if row.state == "registered" %}<span class="badge badge-ok"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>You're registered</span>{% endif %}
+    </div>
+    <p class="event-meta"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>{{ shift.start_datetime|date:"D j M, H:i" }} to {{ shift.end_datetime|date:"H:i" }}</p>
+    {% if shift.zone %}<p class="event-meta"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>{{ shift.zone.name }}</p>{% endif %}
+    {% if shift.description %}<p class="muted small">{{ shift.description }}</p>{% endif %}
+    <div class="capacity" data-filled="{{ shift.registered }}" data-capacity="{{ shift.capacity }}" role="img" aria-label="{{ shift.registered }} of {{ shift.capacity }} seats taken"><span></span></div>
+    <p class="small muted seat-line"><span data-live="registered">{{ shift.registered }}</span> of <span data-live="capacity">{{ shift.capacity }}</span> seats taken</p>
+
+    <div class="shift-action">
+      {% if row.state == "registered" %}
+        {% if row.can_withdraw %}
+        <form method="post" action="{% url 'registrations:withdraw' row.signup.pk %}" onsubmit="return confirm('Withdraw from this shift?')">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+          <button class="btn btn-ghost btn-sm" type="submit">Withdraw</button>
+        </form>
+        <span class="small muted">You can withdraw until {{ row.deadline|date:"j M, H:i" }}</span>
+        {% else %}
+        <span class="small muted">Withdrawal closed on {{ row.deadline|date:"j M, H:i" }}. Contact the organizer if you can't attend.</span>
+        {% endif %}
+      {% elif row.state == "available" %}
+        {% if user.is_volunteer %}
+        <form method="post" action="{% url 'registrations:register' shift.pk %}">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+          <button class="btn btn-primary btn-sm" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Register</button>
+        </form>
+        {% else %}<span class="small muted">Only volunteer accounts can register.</span>{% endif %}
+      {% elif row.state == "full" %}<span class="badge badge-warn">Full</span>
+      {% elif row.state == "closed" %}<span class="badge badge-warn">Registration closed</span>
+      {% elif row.state == "started" %}<span class="badge">Already started</span>
+      {% elif row.state == "ended" %}<span class="badge">Finished</span>
+      {% elif row.state == "cancelled" %}<span class="badge badge-danger">Cancelled</span>
+      {% endif %}
+    </div>
+  </article>
+  {% endwith %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty"><span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-clock"/></svg></span><h3>No shifts yet</h3><p class="muted">The organizer hasn't added shifts to this event.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "app_base.html" %}
+{% block title %}Notifications – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head page-head-row">
+  <div><h1>Notifications</h1><p class="muted">Registration updates and announcements.</p></div>
+  {% if unread_notifications %}
+  <form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit">Mark all as read</button></form>
+  {% endif %}
+</div>
+{% for n in notes %}
+<article class="card reg-card {% if not n.read_at %}notif-unread{% endif %}">
+  <div class="reg-head">
+    <div>
+      <h3>{{ n.title }}</h3>
+      {% if n.message %}<p>{{ n.message }}</p>{% endif %}
+      <p class="muted small">{{ n.created_at|date:"j M Y, H:i" }}{% if n.link %} · <a href="{{ n.link }}">Open</a>{% endif %}</p>
+    </div>
+    {% if not n.read_at %}
+    <form method="post" action="{% url 'notifications:read' n.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Mark as read</button></form>
+    {% endif %}
+  </div>
+</article>
+{% empty %}
+<div class="card empty">
+  <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-bell"/></svg></span>
+  <h3>No notifications yet</h3>
+  <p class="muted">When you register for a shift or an organizer posts an update, it shows up here.</p>
+</div>
+{% endfor %}
+{% if notes.has_other_pages %}
+<p class="small">{% if notes.has_previous %}<a href="?page={{ notes.previous_page_number }}">Newer</a>{% endif %}
+  {% if notes.has_next %} <a href="?page={{ notes.next_page_number }}">Older</a>{% endif %}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+sequenceDiagram
+    actor V as Volunteer
+    participant W as Web view
+    participant S as register_for_shift
+    participant DB as PostgreSQL
+    participant CL as Channel layer
+    V->>W: POST /shifts/ID/register/
+    W->>S: volunteer, shift id
+    S->>DB: BEGIN
+    S->>DB: lock volunteer row, lock shift row
+    S->>DB: checks: published, open, not started, not duplicate, not over capacity, seats left, no overlap
+    alt a rule fails
+        S-->>W: RegistrationError(code, message)
+        W-->>V: clear message, nothing saved
+    else all rules pass
+        S->>DB: INSERT signup (partial unique index backstop)
+        S->>DB: INSERT audit + notification
+        S->>DB: COMMIT
+        DB-->>CL: on_commit: seat count, staff message, notification
+        W-->>V: confirmation
+    end

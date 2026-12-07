@@ -1,0 +1,72 @@
+{% extends "app_base.html" %}
+{% block title %}Registrations – {{ event.title }}{% endblock %}
+{% block app_content %}
+<div hidden data-live-topic="event:{{ event.pk }}"></div>
+<div class="alert alert-info live-banner" id="live-banner" role="status" hidden>Registrations changed. <a href="">Refresh</a> to see the latest.</div>
+<div class="page-head">
+  <p class="small"><a href="{% url 'events:detail' event.pk %}">{{ event.title }}</a></p>
+  <h1>Registrations</h1>
+  <p class="muted">Volunteers registered for each shift. You can remove someone at any time; they'll see your reason.</p>
+</div>
+
+{% for shift in shifts %}
+<section class="card reg-card" data-shift-id="{{ shift.pk }}" data-status="{{ shift.status }}">
+  <div class="reg-head">
+    <div>
+      <h3>{{ shift.title }}</h3>
+      <p class="muted small">{{ shift.start_datetime|date:"D j M, H:i" }} to {{ shift.end_datetime|date:"H:i" }}{% if shift.zone %}, {{ shift.zone.name }}{% endif %}</p>
+    </div>
+    <div class="reg-seats">
+      {% include "partials/status_badge.html" with value=shift.status label=shift.get_status_display %}
+      <strong data-live="registered">{{ shift.registered }}</strong> of <span data-live="capacity">{{ shift.capacity }}</span> seats
+      {% if user.is_app_admin %}<a class="small" href="{% url 'attendance:shift_attendance' shift.pk %}">Attendance</a>{% endif %}
+    </div>
+  </div>
+  {% if shift.status == "OVER_CAPACITY" %}
+  <div class="alert alert-warn" role="alert">
+    This shift is over capacity by {{ shift.over_by }}. No one was removed and new sign-ups are blocked.
+    <a href="{% url 'shifts:shift_resolve' shift.pk %}">Resolve it</a>
+  </div>
+  {% endif %}
+
+  {% if shift.active_signups %}
+  <div class="table-wrap">
+    <table class="table table-tight table-stack">
+      <thead><tr><th>Volunteer</th><th>Registered</th><th>Remove</th></tr></thead>
+      <tbody>
+        {% for signup in shift.active_signups %}
+        <tr>
+          <td data-label="Volunteer">{{ signup.volunteer }}<div class="muted small">{{ signup.volunteer.email }}</div></td>
+          <td class="nowrap" data-label="Registered">{{ signup.registered_at|date:"j M, H:i" }}</td>
+          <td data-label="Remove">
+            <form class="inline-cancel" method="post" action="{% url 'registrations:cancel' signup.pk %}" onsubmit="return confirm('Cancel this registration?')">
+              {% csrf_token %}
+              <input class="input" type="text" name="reason" maxlength="200" required placeholder="Reason for the volunteer" aria-label="Reason for cancelling {{ signup.volunteer }}">
+              <button class="btn btn-ghost btn-sm btn-danger-text" type="submit">Cancel</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No volunteers registered yet.</p>
+  {% endif %}
+
+  {% if shift.past_signups %}
+  <details class="reg-history">
+    <summary>Withdrawn or cancelled ({{ shift.past_signups|length }})</summary>
+    <ul>
+      {% for signup in shift.past_signups %}
+      <li>{{ signup.volunteer }}: {{ signup.get_status_display|lower }}
+        {% if signup.status == "WITHDRAWN" %}on {{ signup.withdrawn_at|date:"j M, H:i" }}{% else %}on {{ signup.cancelled_at|date:"j M, H:i" }}, {{ signup.cancel_reason }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</section>
+{% empty %}
+<div class="card empty"><h3>No shifts yet</h3><p class="muted">Add shifts to this event so volunteers can register.</p></div>
+{% endfor %}
+{% endblock %}

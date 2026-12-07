@@ -1,0 +1,16 @@
+flowchart TD
+    A[Organizer lowers capacity 20 to 15<br/>18 volunteers registered] --> B{registered > capacity?}
+    B -- no --> C[Save; shift stays OPEN]
+    B -- yes --> D[Save capacity; status = OVER_CAPACITY<br/>nobody removed]
+    D --> E[Audit: shift.updated + shift.over_capacity]
+    D --> F[New sign-ups refused: over_capacity]
+    D --> G[Warning on event page, registrations page and resolve page<br/>live banner for watchers]
+    D --> H{Authorized resolution<br/>organizer of the event or admin}
+    H -->|Raise capacity to 18 or more| I[Status back to OPEN]
+    H -->|Cancel chosen volunteers with a reason| J[Signups CANCELLED, history kept<br/>volunteers notified]
+    H -->|Volunteers withdraw| K[Count falls]
+    J --> L{registered <= capacity?}
+    K --> L
+    L -- yes --> M[Status OPEN; audit: shift.over_capacity_resolved]
+    L -- no --> D
+    I --> M

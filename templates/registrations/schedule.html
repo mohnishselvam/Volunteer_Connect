@@ -1,0 +1,67 @@
+{% extends "app_base.html" %}
+{% block title %}My schedule – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head">
+  <h1>My schedule</h1>
+  <p class="muted">Every shift you've signed up for. Changing the city you browse never changes this list.</p>
+</div>
+
+<h2 class="section-title">Upcoming</h2>
+{% if upcoming %}
+<div class="card table-card">
+  <table class="table table-stack">
+    <thead><tr><th>Event</th><th>Shift</th><th>Date</th><th>Time</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for row in upcoming %}
+      <tr>
+        <td data-label="Event"><a href="{% url 'events:public_detail' row.event.pk %}"><strong>{{ row.event.title }}</strong></a>
+          <div class="muted small">{{ row.event.location.venue }}, {{ row.event.location.city }}</div></td>
+        <td data-label="Shift">{{ row.shift.title }}{% if row.shift.zone %}<div class="muted small">{{ row.shift.zone.name }}</div>{% endif %}</td>
+        <td class="nowrap" data-label="Date">{{ row.shift.start_datetime|date:"D j M Y" }}</td>
+        <td class="nowrap" data-label="Time">{{ row.shift.start_datetime|date:"H:i" }} to {{ row.shift.end_datetime|date:"H:i" }}</td>
+        <td data-label="Status">{% include "partials/status_badge.html" with value=row.signup.status label=row.signup.get_status_display %}</td>
+        <td class="right" data-label="">
+          {% if row.can_withdraw %}
+          <form method="post" action="{% url 'registrations:withdraw' row.signup.pk %}" onsubmit="return confirm('Withdraw from this shift?')">
+            {% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Withdraw</button>
+          </form>
+          <div class="muted small">until {{ row.deadline|date:"j M, H:i" }}</div>
+          {% else %}<span class="muted small">Withdrawal closed</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty">
+  <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+  <h3>No upcoming shifts</h3>
+  <p class="muted">Pick an event and register for a shift to see it here.</p>
+  <a class="btn btn-primary btn-sm" href="{% url 'events:browse' %}">Find events</a>
+</div>
+{% endif %}
+
+{% if history %}
+<h2 class="section-title">Past and cancelled</h2>
+<div class="card table-card">
+  <table class="table table-stack">
+    <thead><tr><th>Event</th><th>Shift</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for row in history %}
+      <tr>
+        <td data-label="Event"><a href="{% url 'events:public_detail' row.event.pk %}">{{ row.event.title }}</a>
+          <div class="muted small">{{ row.event.location.venue }}, {{ row.event.location.city }}</div></td>
+        <td data-label="Shift">{{ row.shift.title }}</td>
+        <td class="nowrap" data-label="Date">{{ row.shift.start_datetime|date:"D j M Y" }}</td>
+        <td class="nowrap" data-label="Time">{{ row.shift.start_datetime|date:"H:i" }} to {{ row.shift.end_datetime|date:"H:i" }}</td>
+        <td data-label="Status">{% include "partials/status_badge.html" with value=row.signup.status label=row.signup.get_status_display %}
+          {% if row.signup.status == "CANCELLED" and row.signup.cancel_reason %}<div class="muted small">{{ row.signup.cancel_reason }}</div>{% endif %}
+          {% if row.signup.status == "CONFIRMED" %}<div class="muted small">Completed</div>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

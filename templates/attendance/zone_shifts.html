@@ -1,0 +1,40 @@
+{% extends "app_base.html" %}
+{% block title %}My zones – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head">
+  <h1>My zones</h1>
+  <p class="muted">Shifts in the zones assigned to you. Open a shift to mark who turned up.</p>
+</div>
+{% if upcoming or past %}
+{% if upcoming %}<h2 class="section-title">Current and upcoming</h2>
+<div class="role-list event-grid">
+  {% for s in upcoming %}
+  <a class="card event-card" href="{% url 'attendance:shift_attendance' s.pk %}">
+    <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-check-circle"/></svg></span>
+    <h3>{{ s.title }}</h3>
+    <p class="event-meta"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>{{ s.zone.name }}, {{ s.event.title }}</p>
+    <p class="event-meta"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>{{ s.start_datetime|date:"D j M, H:i" }} to {{ s.end_datetime|date:"H:i" }}</p>
+    <p class="event-seats"><strong>{{ s.registered }}</strong> volunteer{{ s.registered|pluralize }} registered</p>
+    <span class="card-link">{% if s.start_datetime <= now %}Mark attendance{% else %}View volunteers{% endif %} <svg class="icon icon-slide" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+  </a>
+  {% endfor %}
+</div>{% endif %}
+{% if past %}<h2 class="section-title">Finished</h2>
+<div class="role-list event-grid">
+  {% for s in past %}
+  <a class="card event-card" href="{% url 'attendance:shift_attendance' s.pk %}">
+    <h3>{{ s.title }}</h3>
+    <p class="event-meta"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>{{ s.zone.name }}, {{ s.event.title }}</p>
+    <p class="event-meta"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>{{ s.start_datetime|date:"D j M, H:i" }}</p>
+    <span class="card-link">Review attendance <svg class="icon icon-slide" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+  </a>
+  {% endfor %}
+</div>{% endif %}
+{% else %}
+<div class="card empty">
+  <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-pin"/></svg></span>
+  <h3>No zones assigned</h3>
+  <p class="muted">When an organizer assigns you to a zone, its shifts and volunteers will appear here.</p>
+</div>
+{% endif %}
+{% endblock %}

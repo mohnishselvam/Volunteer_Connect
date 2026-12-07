@@ -1,0 +1,43 @@
+{% extends "app_base.html" %}
+{% block title %}Attendance – {{ shift.title }}{% endblock %}
+{% block app_content %}
+{% if shift.zone_id %}<div hidden data-live-topic="zone:{{ shift.zone_id }}"></div>{% else %}<div hidden data-live-topic="event:{{ shift.event_id }}"></div>{% endif %}
+<div class="alert alert-info live-banner" id="live-banner" role="status" hidden>Attendance or registrations changed. <a href="">Refresh</a> to see the latest.</div>
+<div class="page-head">
+  <p class="small">{% if user.is_zone_lead %}<a href="{% url 'attendance:zone_shifts' %}">My zones</a>{% else %}<a href="{% url 'events:detail' shift.event_id %}">{{ shift.event.title }}</a>{% endif %}</p>
+  <h1>{{ shift.title }}</h1>
+  <p class="muted">{{ shift.event.title }}{% if shift.zone %}, {{ shift.zone.name }}{% endif %} · {{ shift.start_datetime|date:"D j M, H:i" }} to {{ shift.end_datetime|date:"H:i" }}</p>
+</div>
+{% if not started %}<div class="alert alert-warn" role="status">This shift hasn't started yet. Attendance can be marked once it starts.</div>{% endif %}
+<div class="stat-row">
+  <div class="card stat"><strong>{{ counts.PRESENT }}</strong><span>Present</span></div>
+  <div class="card stat"><strong>{{ counts.ABSENT }}</strong><span>Absent</span></div>
+  <div class="card stat"><strong>{{ counts.PENDING }}</strong><span>Pending</span></div>
+</div>
+{% if rows %}
+<div class="card table-card">
+<table class="table table-stack">
+  <thead><tr><th>Volunteer</th><th>Status</th><th>Last marked</th><th>Change</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td data-label="Volunteer">{{ r.signup.volunteer }}<div class="muted small">{{ r.signup.volunteer.email }}</div></td>
+    <td data-label="Status"><span class="badge {% if r.status == 'PRESENT' %}badge-ok{% elif r.status == 'ABSENT' %}badge-danger{% else %}badge-warn{% endif %}">{{ r.status|title }}</span></td>
+    <td class="small muted" data-label="Last marked">{% if r.attendance %}{{ r.attendance.marked_by.username|default:"someone" }}, {{ r.attendance.marked_at|date:"j M, H:i" }}{% else %}Not marked{% endif %}</td>
+    <td data-label="Change">
+      <form method="post" action="{% url 'attendance:mark' r.signup.pk %}" class="inline-cancel">
+        {% csrf_token %}
+        {% for value, label in statuses %}
+        <button class="btn btn-sm {% if r.status == value %}btn-primary{% else %}btn-ghost{% endif %}" name="status" value="{{ value }}" type="submit" {% if not started or r.status == value %}disabled{% endif %}>{{ label }}</button>
+        {% endfor %}
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="card empty"><h3>No volunteers registered</h3><p class="muted">Confirmed registrations for this shift will appear here.</p></div>
+{% endif %}
+{% endblock %}

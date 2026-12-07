@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> DRAFT
+    DRAFT --> PUBLISHED: publish
+    PUBLISHED --> DRAFT: unpublish
+    PUBLISHED --> COMPLETED: complete (after start)
+    DRAFT --> CANCELLED: cancel
+    PUBLISHED --> CANCELLED: cancel (shifts and signups cancelled, volunteers notified)
+    COMPLETED --> [*]
+    CANCELLED --> [*]

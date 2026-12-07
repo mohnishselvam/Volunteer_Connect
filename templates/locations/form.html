@@ -1,0 +1,26 @@
+{% extends "app_base.html" %}
+{% block title %}Add a location – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head">
+  <h1>Add a location</h1>
+  <p class="muted">Volunteers find events by city, so spell it the way people search for it.</p>
+</div>
+<div class="card form-card">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+    <div class="form-grid">
+      {% include "partials/field.html" with field=form.city %}
+      {% include "partials/field.html" with field=form.state %}
+    </div>
+    {% include "partials/field.html" with field=form.country %}
+    {% include "partials/field.html" with field=form.venue %}
+    {% include "partials/field.html" with field=form.address %}
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Save location</button>
+      <a class="btn btn-ghost" href="{{ next|default:'/organizer/events/' }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

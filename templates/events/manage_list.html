@@ -1,0 +1,52 @@
+{% extends "app_base.html" %}
+{% block title %}Events – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head page-head-row">
+  <div>
+    <h1>Events</h1>
+    <p class="muted">Everyone can see all events. You can change the ones you created{% if user.is_app_admin %}, and as an administrator, any event{% endif %}.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'events:create' %}"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Create an event</a>
+</div>
+
+<form class="filters" method="get">
+  <input class="input" type="search" name="q" value="{{ q }}" placeholder="Search by title, city or venue" aria-label="Search events">
+  <select class="input" name="status" aria-label="Filter by status">
+    <option value="">All statuses</option>
+    {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <label class="check-inline"><input class="check" type="checkbox" name="mine" value="1" {% if mine %}checked{% endif %}> My events only</label>
+  <button class="btn btn-ghost" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Filter</button>
+</form>
+
+{% if rows %}
+<div class="card table-card">
+  <table class="table table-stack">
+    <thead><tr><th>Event</th><th>When</th><th>Where</th><th>Status</th><th>Shifts</th><th></th></tr></thead>
+    <tbody>
+      {% for event, can_manage in rows %}
+      <tr>
+        <td data-label="Event">
+          <a href="{% url 'events:detail' event.pk %}"><strong>{{ event.title }}</strong></a>
+          <div class="muted small">By {{ event.organizer }}{% if event.organizer_id == user.id %} (you){% endif %}</div>
+        </td>
+        <td data-label="When">{{ event.start_datetime|date:"j M Y" }}<div class="muted small">{{ event.start_datetime|date:"H:i" }}–{{ event.end_datetime|date:"H:i" }}</div></td>
+        <td data-label="Where">{{ event.location.city }}<div class="muted small">{{ event.location.venue }}</div></td>
+        <td data-label="Status">{% include "partials/status_badge.html" with value=event.status label=event.get_status_display %}</td>
+        <td data-label="Shifts">{{ event.shift_count }}</td>
+        <td class="right" data-label="">
+          <a class="btn btn-ghost btn-sm" href="{% url 'events:detail' event.pk %}">{% if can_manage %}Manage{% else %}View{% endif %}</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty">
+  <span class="icon-tile"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+  <h3>No events found</h3>
+  <p class="muted">{% if q or status or mine %}Try clearing the filters.{% else %}Create the first event to start adding shifts.{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}

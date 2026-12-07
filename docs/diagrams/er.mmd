@@ -1,0 +1,85 @@
+erDiagram
+    USER ||--o{ EVENT : organizes
+    USER ||--o{ SIGNUP : "registers as volunteer"
+    USER ||--o{ ZONE : "leads (assigned_zone_lead)"
+    USER ||--o{ ANNOUNCEMENT : writes
+    USER ||--o{ NOTIFICATION : receives
+    USER ||--o{ AUDITLOG : "acts in"
+    LOCATION ||--o{ EVENT : "hosts"
+    EVENT ||--o{ ZONE : has
+    EVENT ||--o{ SHIFT : has
+    ZONE |o--o{ SHIFT : "groups (optional)"
+    SHIFT ||--o{ SIGNUP : "receives"
+    SIGNUP ||--o| ATTENDANCE : "has current"
+    ATTENDANCE ||--o{ ATTENDANCECHANGE : "history"
+    EVENT ||--o{ ANNOUNCEMENT : about
+    ZONE |o--o{ ANNOUNCEMENT : "targets (optional)"
+    USER {
+        int id PK
+        string username UK
+        string email UK
+        string role "VOLUNTEER ORGANIZER ZONE_LEAD ADMIN"
+        bool is_active
+    }
+    LOCATION {
+        int id PK
+        string city "indexed UPPER(city)"
+        string venue "unique with city, case-insensitive"
+        string state
+    }
+    EVENT {
+        int id PK
+        string title
+        datetime start_datetime
+        datetime end_datetime
+        string status "DRAFT PUBLISHED COMPLETED CANCELLED"
+        int withdrawal_cutoff_hours
+    }
+    ZONE {
+        int id PK
+        string name "unique per event"
+    }
+    SHIFT {
+        int id PK
+        datetime start_datetime
+        datetime end_datetime
+        int capacity "1 to 5000"
+        string status "OPEN CLOSED OVER_CAPACITY CANCELLED"
+    }
+    SIGNUP {
+        int id PK
+        string status "CONFIRMED WITHDRAWN CANCELLED"
+        datetime registered_at
+        datetime withdrawn_at
+        datetime cancelled_at
+        string cancel_reason
+    }
+    ATTENDANCE {
+        int id PK
+        string status "PENDING PRESENT ABSENT"
+        datetime marked_at
+    }
+    ATTENDANCECHANGE {
+        int id PK
+        string old_status
+        string new_status
+        datetime changed_at
+    }
+    ANNOUNCEMENT {
+        int id PK
+        string title
+        text message
+    }
+    NOTIFICATION {
+        int id PK
+        string kind
+        datetime read_at
+    }
+    AUDITLOG {
+        int id PK
+        string action
+        string object_type
+        json old_values
+        json new_values
+        string outcome
+    }

@@ -1,0 +1,48 @@
+{% extends "app_base.html" %}
+{% block title %}Resolve over capacity – VolunteerConnect{% endblock %}
+{% block app_content %}
+<div class="page-head">
+  <p class="small"><a href="{% url 'events:detail' event.pk %}">{{ event.title }}</a></p>
+  <h1>{{ shift.title }}</h1>
+  <p class="muted">{{ shift.start_datetime|date:"D j M, H:i" }} to {{ shift.end_datetime|date:"H:i" }}</p>
+</div>
+
+{% if shift.status == "OVER_CAPACITY" %}
+<div class="alert alert-warn" role="alert">
+  <strong>{{ shift.registered }} volunteers are registered but there are only {{ shift.capacity }} seats.</strong>
+  That's {{ shift.over_by }} too many. Nobody has been removed, and new sign-ups are blocked until this is resolved.
+</div>
+{% else %}
+<div class="alert alert-info" role="status">This shift is within capacity ({{ shift.registered }} of {{ shift.capacity }} seats), so there's nothing to resolve.</div>
+{% endif %}
+
+<div class="resolve-grid">
+  <section class="card">
+    <h3>Option 1: add seats</h3>
+    <p class="muted">Raise the capacity to at least {{ shift.registered }} and everyone keeps their place.</p>
+    <a class="btn btn-primary" href="{% url 'shifts:shift_edit' shift.pk %}">Change capacity</a>
+  </section>
+
+  <section class="card">
+    <h3>Option 2: remove volunteers</h3>
+    <p class="muted">Choose who to cancel and say why. They'll see your reason. The latest sign-ups are listed first.</p>
+    {% if signups %}
+    <form method="post" novalidate onsubmit="return confirm('Cancel the selected registrations?')">
+      {% csrf_token %}
+      <ul class="pick-list">
+        {% for signup in signups %}
+        <li><label><input class="check" type="checkbox" name="signup" value="{{ signup.pk }}"> <span>{{ signup.volunteer }} <span class="muted small">registered {{ signup.registered_at|date:"j M, H:i" }}</span></span></label></li>
+        {% endfor %}
+      </ul>
+      <div class="field">
+        <label for="reason">Reason</label>
+        <input class="input" id="reason" type="text" name="reason" maxlength="200" required placeholder="For example: the shift was reduced to 15 seats">
+      </div>
+      <button class="btn btn-ghost btn-danger-text" type="submit">Cancel selected registrations</button>
+    </form>
+    {% else %}
+    <p class="muted">No volunteers are registered.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
